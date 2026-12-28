@@ -851,9 +851,9 @@ export async function initDatabase(): Promise<void> {
 
   // Provision initial Admin if none exists
   const adminCount = await get<{ count: number }>('SELECT count(*) as count FROM admins');
-  if (Number(adminCount?.count || 0) === 0) {
-    const adminEmail = process.env.ADMIN_EMAIL || 'bhandarysudip5@gmail.com';
-    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || 'SudipAdmin2026!';
+  if (Number(adminCount?.count || 0) === 0 && process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.length >= 12) {
+    const adminEmail = process.env.ADMIN_EMAIL.trim().toLowerCase();
+    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
     const passwordHash = await bcrypt.hash(initialPassword, 10);
 
     await run('INSERT INTO admins (email, password_hash) VALUES (?, ?)', [

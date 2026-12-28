@@ -106,11 +106,11 @@ export const DeploymentGuide: React.FC = () => {
             <div className="text-stone-500 space-y-1.5 leading-relaxed">
               <p>1. Open <strong>Cloudflare Dashboard</strong> &gt; <strong>Workers &amp; Pages</strong> &gt; <strong>Create application</strong> &gt; <strong>Pages</strong> &gt; <strong>Connect to Git</strong>.</p>
               <p>2. Select your GitHub repository and configure build settings: <strong>Framework preset:</strong> Vite | <strong>Build command:</strong> <code className="font-mono bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded">npm run build</code> | <strong>Build output directory:</strong> <code className="font-mono bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded">dist</code>.</p>
-              <p>3. Optional <strong>Environment Variables</strong> (Settings &gt; Environment variables):</p>
+              <p>3. Required for admin authentication: <strong>Environment Variables</strong> (Settings &gt; Environment variables):</p>
               <div className="p-3 bg-stone-900 text-stone-100 font-mono text-[11px] rounded-lg space-y-1">
                 <p>ADMIN_EMAIL=bhandarysudip5@gmail.com</p>
-                <p>ADMIN_INITIAL_PASSWORD=YourSecurePassword123!</p>
-                <p>SESSION_SECRET=b9e7d3c1a84f20658a9d1c3e5f7a2b4d</p>
+                <p>ADMIN_INITIAL_PASSWORD=CHOOSE_A_UNIQUE_PASSWORD_OF_AT_LEAST_12_CHARACTERS</p>
+                <p>SESSION_SECRET=GENERATE_A_UNIQUE_RANDOM_32_CHARACTER_SECRET</p>
               </div>
             </div>
           </div>
