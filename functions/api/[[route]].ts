@@ -146,7 +146,8 @@ async function verifyPassword(password: string, storedHash: string): Promise<boo
 }
 
 function getSigningSecret(env: CFEnv): string {
-  return env.SESSION_SECRET || 'sudip-portfolio-edge-secret-key-2026';
+  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters');
+  return env.SESSION_SECRET;
 }
 
 async function getHmacKey(secret: string): Promise<CryptoKey> {
@@ -328,7 +329,7 @@ async function ensureD1Initialized(db: D1Database, env: CFEnv): Promise<void> {
 
   if (!profileRow) {
     await db
-      .prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?)')
+      .prepare('INSERT OR IGNORE INTO site_settings (setting_key, setting_value) VALUES (?, ?)')
       .bind('profile_data', JSON.stringify(DEFAULT_PROFILE))
       .run();
   }
@@ -340,7 +341,7 @@ async function ensureD1Initialized(db: D1Database, env: CFEnv): Promise<void> {
 
   if (!servicesRow) {
     await db
-      .prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?)')
+      .prepare('INSERT OR IGNORE INTO site_settings (setting_key, setting_value) VALUES (?, ?)')
       .bind('services_data', JSON.stringify(DEFAULT_SERVICES))
       .run();
   }
@@ -350,7 +351,7 @@ async function ensureD1Initialized(db: D1Database, env: CFEnv): Promise<void> {
     for (const p of DEFAULT_PROJECTS) {
       await db
         .prepare(`
-          INSERT INTO projects (
+          INSERT OR IGNORE INTO projects (
             title, slug, short_description, description, category, tools_json,
             cover_image_key, featured, status, client_name, project_url, case_study_url,
             project_objective, design_process, final_outcome, published_at
@@ -379,12 +380,12 @@ async function ensureD1Initialized(db: D1Database, env: CFEnv): Promise<void> {
   }
 
   const adminCount = await db.prepare('SELECT COUNT(*) as count FROM admins').first<{ count: number }>();
-  if (Number(adminCount?.count || 0) === 0) {
-    const adminEmail = (env.ADMIN_EMAIL || 'bhandarysudip5@gmail.com').trim().toLowerCase();
-    const initialPassword = env.ADMIN_INITIAL_PASSWORD || 'SudipAdmin2026!';
+  if (Number(adminCount?.count || 0) === 0 && env.ADMIN_EMAIL?.trim() && env.ADMIN_INITIAL_PASSWORD && env.ADMIN_INITIAL_PASSWORD.length >= 12) {
+    const adminEmail = env.ADMIN_EMAIL.trim().toLowerCase();
+    const initialPassword = env.ADMIN_INITIAL_PASSWORD;
     const passwordHash = await hashPassword(initialPassword);
     await db
-      .prepare('INSERT INTO admins (email, password_hash) VALUES (?, ?)')
+      .prepare('INSERT OR IGNORE INTO admins (email, password_hash) VALUES (?, ?)')
       .bind(adminEmail, passwordHash)
       .run();
   }
@@ -867,16 +868,6 @@ export async function onRequest(context: CFEventContext): Promise<Response> {
           adminEmail = admin.email;
           if (admin.password_hash.startsWith('pbkdf2:')) {
             valid = await verifyPassword(password, admin.password_hash);
-          } else if (
-            email === (env.ADMIN_EMAIL || 'bhandarysudip5@gmail.com').trim().toLowerCase() &&
-            password === (env.ADMIN_INITIAL_PASSWORD || 'SudipAdmin2026!')
-          ) {
-            // Upgrade legacy non-PBKDF2 hash on first login
-            const newHash = await hashPassword(password);
-            await env.DB.prepare('UPDATE admins SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-              .bind(newHash, admin.id)
-              .run();
-            valid = true;
           }
 
           if (valid) {
@@ -886,8 +877,8 @@ export async function onRequest(context: CFEventContext): Promise<Response> {
           }
         }
       } else {
-        const expectedPass = env.ADMIN_INITIAL_PASSWORD || 'SudipAdmin2026!';
-        valid = email === adminEmail && password === expectedPass;
+        const expectedPass = env.ADMIN_INITIAL_PASSWORD;
+        valid = !!expectedPass && expectedPass.length >= 12 && email === adminEmail && password === expectedPass;
       }
 
       if (!valid) {
