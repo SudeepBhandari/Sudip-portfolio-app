@@ -12,11 +12,9 @@ ADMIN_EMAIL = "bhandarysudip5@gmail.com"
 EMAIL_PROVIDER = ""
 RESEND_FROM_EMAIL = "notifications@sudipbhandari5.com.np"
 
-# Optional Cloudflare D1 Database binding for persistent admin edits & inquiries.
-# To enable, create a D1 database (`npx wrangler d1 create sudip-portfolio-db`)
-# or bind a database named `DB` in Cloudflare Pages > Settings > Functions > D1 database bindings.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "sudip-portfolio-db"
-# database_id = "YOUR_D1_DATABASE_UUID"
-# migrations_dir = "migrations"
+# Cloudflare Pages production D1 binding
+[[d1_databases]]
+binding = "DB"
+database_name = "sudip-portfolio-db"
+database_id = "737044af-97e6-4243-9cf4-88a4e17814c4"
+migrations_dir = "migrations"
