@@ -93,7 +93,7 @@ export const ResumePage: React.FC = () => {
           </div>
           <div className="w-full h-[600px] rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 shadow-sm">
             <iframe
-              src={profile.cvUrl}
+              src={profile.cvUrl.split('#')[0] + '#toolbar=0&navpanes=0&view=FitH'}
               title="Sudip Bhandari CV Document"
               className="w-full h-full border-0"
             />
